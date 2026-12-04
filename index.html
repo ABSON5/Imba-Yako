@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Imba Yako | Concept House & Brooder Plans</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Hero Section -->
+  <header class="hero">
+    <span class="hero-brand">Imba Yako</span>
+    <h1>Architectural Concept Plans</h1>
+    <p>Ready-to-build cottage, residential house, and chicken brooder house plans. Inspect floor plans and download instantly.</p>
+    <div class="hero-actions">
+      <a class="hero-wa-btn" href="https://wa.me." target="_blank" rel="noopener">
+        WhatsApp Enquiry (0790298120)
+      </a>
+    </div>
+  </header>
+
+  <!-- Catalog Section -->
+  <main class="container">
+    <div class="filters">
+      <button class="filter-btn active" id="all-btn" onclick="filterPlans('all', this)">All Plans</button>
+      <button class="filter-btn" onclick="filterPlans('residential', this)">Houses & Cottages</button>
+      <button class="filter-btn" onclick="filterPlans('agricultural', this)">Poultry / Brooder</button>
+    </div>
+
+    <div class="grid" id="plan-grid"></div>
+  </main>
+
+  <!-- Floor Plan Preview Modal -->
+  <div class="modal-backdrop" id="preview-modal" onclick="closeModalOnBackdrop(event, 'preview-modal')">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="preview-title">Floor Plan Preview</h3>
+        <button class="close-btn" onclick="closeModal('preview-modal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="watermark-wrapper" oncontextmenu="return false;">
+          <img id="preview-img" src="" alt="Watermarked Floor Plan Preview" />
+          <div class="watermark-overlay">
+            <div class="watermark-text">IMBA YAKO<br/>PREVIEW ONLY</div>
+          </div>
+        </div>
+        <p id="preview-specs" class="preview-specs-text"></p>
+      </div>
+      <div class="modal-footer">
+        <span class="price" id="preview-price">$0</span>
+        <div class="modal-footer-actions">
+          <a id="preview-wa-link" href="#" target="_blank" rel="noopener" class="btn btn-wa-sm">Enquire on WhatsApp</a>
+          <button id="preview-buy-btn" class="btn btn-buy">Buy Now</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-Page Linkwa Checkout Modal -->
+  <div class="modal-backdrop" id="checkout-modal" onclick="closeModalOnBackdrop(event, 'checkout-modal')">
+    <div class="modal checkout-modal-box">
+      <div class="modal-header">
+        <h3 id="checkout-title">Complete Your Purchase</h3>
+        <button class="close-btn" onclick="closeModal('checkout-modal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="checkout-frame-box">
+          <iframe id="linkwa-checkout-frame" src="" title="Linkwa Secure Checkout"></iframe>
+        </div>
+
+        <div class="api-provision-note">
+          <span>Pay via EcoCash, InnBucks, OneMoney, Omari, SmileCash, or Card.</span>
+          <a id="checkout-fallback-link" href="#" target="_blank" rel="noopener" class="checkout-fallback-anchor">
+            Open in new window &nearr;
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <a class="floating-wa" href="https://wa.me." target="_blank" rel="noopener">
+    WhatsApp Us
+  </a>
+
+  <footer>
+    &copy; <span id="year"></span> Imba Yako. Instant PDF delivery upon payment confirmation.
+  </footer>
+
+  <!-- Load Catalog Data First -->
+  <script src="plans.js"></script>
+
+  <!-- Storefront Logic -->
+  <script>
+    const WHATSAPP_NUMBER = "263790298120";
+    const grid = document.getElementById("plan-grid");
+    const allBtn = document.getElementById("all-btn");
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    allBtn.textContent = `All Plans (${PLANS_CATALOG.length})`;
+
+    function getWhatsAppUrl(planTitle) {
+      const msg = encodeURIComponent(`Hello Imba Yako, I would like to enquire about the ${planTitle}.`);
+      return `https://wa.me{WHATSAPP_NUMBER}?text=${msg}`;
+    }
+
+    function renderPlans(filter) {
+      grid.innerHTML = "";
+      const filtered = filter === "all"
+        ? PLANS_CATALOG
+        : PLANS_CATALOG.filter(p => p.category === filter);
+
+      filtered.forEach(plan => {
+        const index = PLANS_CATALOG.indexOf(plan);
+        grid.innerHTML += `
+          <article class="card">
+            <div class="card-img" onclick="openPreview(${index})">
+              <img src="${plan.image}" alt="${plan.title}" />
+              <span class="preview-pill">Inspect Floor Plan</span>
+            </div>
+            <div class="card-body">
+              <span class="badge">${plan.tag}</span>
+              <h2>${plan.title}</h2>
+              <p class="specs">${plan.specs}</p>
+              <div class="price-row">
+                <span class="price">${plan.price}</span>
+                <div class="card-btns">
+                  <button class="btn btn-outline" onclick="openPreview(${index})">Preview</button>
+                  <a href="${getWhatsAppUrl(plan.title)}" target="_blank" rel="noopener" class="btn btn-wa-sm" title="WhatsApp Enquiry">WhatsApp</a>
+                  <button class="btn btn-buy" onclick="openCheckout(${index})">Buy Now</button>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      });
+    }
+
+    function filterPlans(category, btn) {
+      document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderPlans(category);
+    }
+
+    function openPreview(index) {
+      const plan = PLANS_CATALOG[index];
+      document.getElementById("preview-title").textContent = plan.title;
+      document.getElementById("preview-img").src = plan.previewImage || plan.image;
+      document.getElementById("preview-specs").textContent = plan.specs;
+      document.getElementById("preview-price").textContent = plan.price;
+      document.getElementById("preview-wa-link").href = getWhatsAppUrl(plan.title);
+
+      const buyBtn = document.getElementById("preview-buy-btn");
+      buyBtn.onclick = () => {
+        closeModal("preview-modal");
+        openCheckout(index);
+      };
+
+      document.getElementById("preview-modal").classList.add("open");
+    }
+
+    async function openCheckout(index) {
+      const plan = PLANS_CATALOG[index];
+      document.getElementById("checkout-title").textContent = `Buy Now: ${plan.title} (${plan.price})`;
+      document.getElementById("checkout-fallback-link").href = plan.linkwaUrl;
+      document.getElementById("linkwa-checkout-frame").src = plan.linkwaUrl;
+      document.getElementById("checkout-modal").classList.add("open");
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.remove("open");
+      if (modalId === "checkout-modal") {
+        document.getElementById("linkwa-checkout-frame").src = "";
+      }
+    }
+
+    function closeModalOnBackdrop(event, modalId) {
+      if (event.target.id === modalId) {
+        closeModal(modalId);
+      }
+    }
+
+    renderPlans("all");
+  </script>
+</body>
+</html>
